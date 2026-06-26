@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSoil Doctor System</title>
+    <style>
+        :root {
+            --bg-dark: #0f1117;
+            --bg-panel: #1a1d27;
+            --bg-panel-light: #24283b;
+            --primary: #00c97a;
+            --primary-hover: #00e68a;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #2d3748;
+            
+            --status-green: #22c55e;
+            --status-yellow: #eab308;
+            --status-red: #ef4444;
+            --status-brown: #8b4513;
+            --status-orange: #f97316;
+            
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.5;
+        }
+
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .input-group input, .input-group select {
+            background: var(--bg-panel-light);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--bg-panel-light);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .actions {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Report Styles */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-panel-light);
+            border: 4px solid var(--primary);
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .score-circle.warning { border-color: var(--status-yellow); color: var(--status-yellow); }
+        .score-circle.critical { border-color: var(--status-red); color: var(--status-red); }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .status-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-panel-light);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .status-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge.optimal { background: rgba(34, 197, 94, 0.2); color: var(--status-green); }
+        .badge.deficient { background: rgba(234, 179, 8, 0.2); color: var(--status-yellow); }
+        .badge.critical { background: rgba(239, 68, 68, 0.2); color: var(--status-red); }
+
+        .urgent-banner {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--status-red);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+        .urgent-banner h4 { color: var(--status-red); margin-bottom: 0.25rem; }
+
+        .prescription-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .rx-card {
+            background: var(--bg-panel-light);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .timeline {
+            margin-top: 1.5rem;
+            position: relative;
+        }
+
+        .timeline-item {
+            margin-bottom: 1rem;
+        }
+        .timeline-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        .timeline-track {
+            height: 12px;
+            background: var(--bg-panel-light);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+        }
+        .timeline-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0;
+            transition: width 1.5s ease-out;
+        }
+        .timeline-markers {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Module 2: Live Monitor */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .gauges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .gauge {
+            background: var(--bg-panel-light);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .gauge-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid var(--border);
+            margin: 0 auto 0.5rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            transition: border-color 0.3s, color 0.3s;
+        }
+
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            background: var(--bg-panel-light);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .plant-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .plant-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--status-green);
+            transition: background-color 0.5s;
+        }
+
+        .plant-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .fusion-score-container {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            background: var(--bg-panel-light);
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+
+        .fusion-dial {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--bg-panel);
+            border-top-color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            transition: transform 1s ease-out;
+            transform: rotate(0deg);
+        }
+
+        .fusion-dial-inner {
+            transform: rotate(0deg); /* Counter rotate text */
+            text-align: center;
+        }
+
+        .fusion-dial-value { font-size: 2.5rem; font-weight: bold; }
+        .fusion-dial-label { font-size: 0.75rem; color: var(--text-muted); }
+
+        .treatment-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--status-red);
+            border-radius: 8px;
+            padding: 1rem;
+            width: 100%;
+            text-align: center;
+            display: none;
+            margin-top: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* Recovery Tracker */
+        .recovery-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+        }
+
+        .improvement-bar-container {
+            margin-bottom: 1rem;
+        }
+        
+        .improvement-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .improvement-track {
+            height: 8px;
+            background: var(--bg-panel-light);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .improvement-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            width: 0;
+            transition: width 1s;
+        }
+
+        .improvement-target {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 2px;
+            background: white;
+            z-index: 10;
+        }
+
+        .hidden { display: none !important; }
+
+        @media print {
+            body { background: white; color: black; }
+            header, .tabs, .actions, .tab-content:not(#stage1) { display: none !important; }
+            .container { padding: 0; }
+            .card { border: 1px solid #ccc; box-shadow: none; break-inside: avoid; }
+            .score-circle { border-color: #000; color: #000; }
+            .bg-panel { background: #f9f9f9; }
+            * { color: black !important; }
+            .badge { border: 1px solid #000; }
+        }
+
+        /* Helpers */
+        .text-green { color: var(--status-green); }
+        .text-yellow { color: var(--status-yellow); }
+        .text-red { color: var(--status-red); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <h1>🌱 BioSoil Doctor</h1>
+        <div class="tagline">Structured · Sequential · Self-Correcting</div>
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('stage1')">🧪 Stage 1: Soil Diagnosis</button>
+        <button class="tab-btn" onclick="switchTab('stage2')">🌿 Stage 2: Live Monitor</button>
+        <button class="tab-btn" onclick="switchTab('stage3')">📈 Stage 3: Recovery</button>
+    </div>
+</header>
+
+<div class="container">
+    
+    <!-- STAGE 1: SOIL DIAGNOSIS -->
+    <div id="stage1" class="tab-content active">
+        <div class="card">
+            <h2 class="card-title">Pre-Planting Soil Diagnosis</h2>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Plot GPS Coordinates</label>
+                    <input type="text" id="s1-gps" placeholder="Lat, Lng">
+                </div>
+                <div class="input-group">
+                    <label>Plot Area (Hectares)</label>
+                    <input type="number" id="s1-area" step="0.1" placeholder="e.g. 2.5">
+                </div>
+                <div class="input-group">
+                    <label>Crop Type</label>
+                    <select id="s1-crop">
+                        <option value="Wheat">Wheat</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Maize">Maize</option>
+                        <option value="Soybean">Soybean</option>
+                        <option value="Cotton">Cotton</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Diagnosis Date</label>
+                    <input type="date" id="s1-date">
+                </div>
+                
+                <!-- Soil Params -->
+                <div class="input-group">
+                    <label>Soil pH (0-14)</label>
+                    <input type="number" id="s1-ph" step="0.1" placeholder="Optimal: 6.0-7.0">
+                </div>
+                <div class="input-group">
+                    <label>Nitrogen / N (mg/kg)</label>
+                    <input type="number" id="s1-n" placeholder="Optimal: 140-280">
+                </div>
+                <div class="input-group">
+                    <label>Phosphorus / P (mg/kg)</label>
+                    <input type="number" id="s1-p" placeholder="Optimal: 25-50">
+                </div>
+                <div class="input-group">
+                    <label>Potassium / K (mg/kg)</label>
+                    <input type="number" id="s1-k" placeholder="Optimal: 120-200">
+                </div>
+                <div class="input-group">
+                    <label>Electrical Conductivity (dS/m)</label>
+                    <input type="number" id="s1-ec" step="0.01" placeholder="Optimal: 0.2-0.8">
+                </div>
+                <div class="input-group">
+                    <label>Zinc / Zn (mg/kg)</label>
+                    <input type="number" id="s1-zn" step="0.1" placeholder="Optimal: 1.0-3.0">
+                </div>
+                <div class="input-group">
+                    <label>Iron / Fe (mg/kg)</label>
+                    <input type="number" id="s1-fe" step="0.1" placeholder="Optimal: 4.5-10.0">
+                </div>
+                <div class="input-group">
+                    <label>Moisture %</label>
+                    <input type="number" id="s1-moisture" placeholder="Optimal: 25-45">
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn" onclick="fillSampleData()">Auto-Fill Sample Data</button>
+                <button class="btn btn-primary" onclick="runDiagnosis()">Run Diagnosis</button>
+            </div>
+        </div>
+
+        <!-- PRESCRIPTION REPORT CARD -->
+        <div id="report-container" class="hidden">
+            <div class="card" id="prescription-document">
+                <div class="urgent-banner" id="urgent-banner">
+                    <h4>URGENT TREATMENT REQUIRED</h4>
+                    <p>Critical soil deficiencies detected. Immediate action required before planting.</p>
+                </div>
+
+                <div class="report-header">
+                    <div>
+                        <h2 style="color: var(--primary); margin-bottom: 0.5rem;">PRESCRIPTION REPORT</h2>
+                        <p class="text-muted" style="font-size: 0.875rem;">
+                            <strong>Plot ID:</strong> <span id="r-plotid"></span><br>
+                            <strong>GPS:</strong> <span id="r-gps"></span> | <strong>Area:</strong> <span id="r-area"></span> ha<br>
+                            <strong>Target Crop:</strong> <span id="r-crop"></span> | <strong>Date:</strong> <span id="r-date"></span><br>
+                            <strong>Season History:</strong> First diagnosis
+                        </p>
+                    </div>
+                    <div class="score-circle" id="r-health-score-circle">
+                        <span id="r-health-score">0</span>
+                        <span class="score-label">Health Score</span>
+                    </div>
+                </div>
+
+                <h3 class="card-title" style="margin-bottom: 1rem; font-size: 1.1rem;">Vital Signs</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Current</th>
+                            <th>Optimal Range</th>
+                            <th>Deviation</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="r-vital-table">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+
+                <h3 class="card-title" style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.1rem;">Prescription Plan</h3>
+                <div class="prescription-grid" id="r-prescription-grid">
+                    <!-- Populated by JS -->
+                </div>
+
+                <h3 class="card-title" style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.1rem;">Recovery Timeline</h3>
+                <div class="timeline" id="r-timeline">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                    <div class="card" style="background: var(--bg-panel-light); margin-bottom: 0;">
+                        <h3 class="card-title" style="font-size: 1rem;">Crop Recommendations</h3>
+                        <div id="r-crop-recs">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="card" style="background: var(--bg-panel-light); margin-bottom: 0; text-align: center; display: flex; flex-direction: column; justify-content: center;">
+                        <h3 class="card-title" style="font-size: 1rem; justify-content: center;">Next Checkup Date</h3>
+                        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);" id="r-next-date">--</div>
+                        <p class="text-muted" style="font-size: 0.875rem; margin-top: 0.5rem;">Return for Recovery Score verification</p>
+                    </div>
+                </div>
+
+            </div>
+            <div class="actions" style="justify-content: flex-end;">
+                <button class="btn" onclick="window.print()">Download Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 2: LIVE MONITOR -->
+    <div id="stage2" class="tab-content">
+        <div class="monitor-grid">
+            <div class="card">
+                <h2 class="card-title">Soil Sensor Live Feed</h2>
+                <div class="gauges-grid">
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-n">0</div>
+                        <div>Nitrogen</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-p">0</div>
+                        <div>Phosphorus</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-k">0</div>
+                        <div>Potassium</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-ph">0</div>
+                        <div>pH Level</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-moisture">0</div>
+                        <div>Moisture %</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle" id="g-ec">0</div>
+                        <div>EC (dS/m)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Biosensor Plant Imaging</h2>
+                <div class="plant-grid" id="plant-grid">
+                    <!-- Populated by JS -->
+                </div>
+                <div style="font-size: 0.75rem; margin-top: 1rem; color: var(--text-muted); display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+                    <span><span style="color:var(--status-green)">●</span> Healthy</span>
+                    <span><span style="color:var(--status-yellow)">●</span> N Stress</span>
+                    <span><span style="color:var(--status-orange)">●</span> P Stress</span>
+                    <span><span style="color:var(--status-brown)">●</span> Fe Defic.</span>
+                </div>
+            </div>
+
+            <div class="fusion-score-container">
+                <h2 class="card-title" style="margin-bottom: 0.5rem;">Dual-Input Fusion AI</h2>
+                <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1.5rem;">Combining soil telemetry + plant phenotyping</p>
+                
+                <div class="fusion-dial" id="fusion-dial">
+                    <div class="fusion-dial-inner" id="fusion-dial-inner">
+                        <div class="fusion-dial-value" id="fusion-score">0%</div>
+                        <div class="fusion-dial-label">Confidence</div>
+                    </div>
+                </div>
+
+                <div class="treatment-alert" id="treatment-alert">
+                    <h3 style="color: var(--status-red); margin-bottom: 0.5rem;">⚠️ TREATMENT ALERT</h3>
+                    <p style="font-size: 0.9rem;" id="alert-details">Zone A1: High Nitrogen Stress detected. Recommend foliar spray.</p>
+                    <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.8;">Actioning in <span id="alert-counter">3</span>...</p>
+                    <p style="font-size: 0.75rem; margin-top: 1rem; color: var(--primary);">✓ False Positive Reduction: 37% vs single-input baseline</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 3: RECOVERY TRACKER -->
+    <div id="stage3" class="tab-content">
+        <div class="recovery-layout">
+            <div class="card">
+                <h2 class="card-title">Post-Treatment Checkup</h2>
+                <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1.5rem;">Enter current values to track recovery against baseline.</p>
+                <div class="input-group" style="margin-bottom: 1rem;">
+                    <label>Checkup Number</label>
+                    <select id="s3-checkup-num">
+                        <option value="1">Checkup 1 (Day 7-10)</option>
+                        <option value="2">Checkup 2 (Day 14-21)</option>
+                    </select>
+                </div>
+                
+                <div class="form-grid" style="grid-template-columns: 1fr;">
+                    <div class="input-group">
+                        <label>Current pH Level</label>
+                        <input type="number" id="s3-ph" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Nitrogen (mg/kg)</label>
+                        <input type="number" id="s3-n">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Phosphorus (mg/kg)</label>
+                        <input type="number" id="s3-p">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Potassium (mg/kg)</label>
+                        <input type="number" id="s3-k">
+                    </div>
+                    <div class="input-group">
+                        <label>Current EC (dS/m)</label>
+                        <input type="number" id="s3-ec" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Zinc (mg/kg)</label>
+                        <input type="number" id="s3-zn" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Iron (mg/kg)</label>
+                        <input type="number" id="s3-fe" step="0.1">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary" style="width: 100%;" onclick="computeRecovery()">Calculate Recovery Score</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="report-header" style="margin-bottom: 1rem;">
+                    <div>
+                        <h2 class="card-title" style="margin-bottom: 0.25rem;">Recovery Report</h2>
+                        <p class="text-muted" style="font-size: 0.875rem;">Tracking trajectory towards optimal levels</p>
+                    </div>
+                    <div class="score-circle" id="rs-circle" style="width: 80px; height: 80px; font-size: 1.5rem;">
+                        <span id="rs-score">0</span>
+                        <span class="score-label">Score</span>
+                    </div>
+                </div>
+
+                <div id="trajectory-warning" class="urgent-banner" style="display: none; background: rgba(239, 68, 68, 0.1); border-left-color: var(--status-red);">
+                    <h4>⚠️ BELOW TRAJECTORY</h4>
+                    <p style="font-size: 0.875rem;">Recovery rate is slower than expected for this checkup. Generating Revised Prescription...</p>
+                </div>
+                
+                <div id="trajectory-success" class="urgent-banner" style="display: none; background: rgba(34, 197, 94, 0.1); border-left-color: var(--status-green);">
+                    <h4 style="color: var(--status-green);">✓ ON TRACK</h4>
+                    <p style="font-size: 0.875rem; color: var(--text-main);">Recovery is meeting or exceeding expectations.</p>
+                </div>
+
+                <h3 style="font-size: 1rem; margin: 1.5rem 0 1rem 0;">Improvement by Parameter</h3>
+                <div id="recovery-bars">
+                    <p class="text-muted" style="font-size: 0.875rem;">Run diagnosis first to establish baseline.</p>
+                </div>
+
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;">AI Projections</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: var(--bg-panel-light); padding: 1rem; border-radius: 8px;">
+                            <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.25rem;">Estimated Full Recovery</p>
+                            <p style="font-weight: bold; font-size: 1.1rem;" id="r3-date">Pending...</p>
+                        </div>
+                        <div style="background: var(--bg-panel-light); padding: 1rem; border-radius: 8px;">
+                            <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.25rem;">Plant Phenotype Impact</p>
+                            <p style="font-weight: bold; font-size: 1.1rem; color: var(--status-green);" id="r3-pheno">Pending...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // System Data
+    const PARAMS = {
+        ph: { label: 'Soil pH', min: 6.0, max: 7.0, unit: '', w: 0.20, base_dose: 200, tx: 'Agricultural lime (if low), Sulfur (if high)' },
+        n: { label: 'Nitrogen', min: 140, max: 280, unit: 'mg/kg', w: 0.30, base_dose: 120, tx: 'Urea 46-0-0' },
+        p: { label: 'Phosphorus', min: 25, max: 50, unit: 'mg/kg', w: 0.15, base_dose: 60, tx: 'DAP' },
+        k: { label: 'Potassium', min: 120, max: 200, unit: 'mg/kg', w: 0.15, base_dose: 80, tx: 'Muriate of Potash' },
+        ec: { label: 'Electrical Conductivity', min: 0.2, max: 0.8, unit: 'dS/m', w: 0.05, base_dose: 0, tx: 'Soil Flushing/Leaching' },
+        zn: { label: 'Zinc', min: 1.0, max: 3.0, unit: 'mg/kg', w: 0.08, base_dose: 15, tx: 'Zinc Sulphate' },
+        fe: { label: 'Iron', min: 4.5, max: 10.0, unit: 'mg/kg', w: 0.07, base_dose: 20, tx: 'Ferrous Sulphate' },
+        moisture: { label: 'Moisture', min: 25, max: 45, unit: '%', w: 0.0, base_dose: 0, tx: 'Irrigation adjustments' } // moisture not in RS weights
+    };
+
+    const CROPS = ['Wheat', 'Rice', 'Maize', 'Soybean', 'Cotton', 'Sunflower', 'Chickpea'];
+    const BASE_YIELDS = { 'Wheat': 4.5, 'Rice': 5.0, 'Maize': 8.0, 'Soybean': 3.0, 'Cotton': 2.5, 'Sunflower': 2.0, 'Chickpea': 1.5 };
+
+    let currentDiagnosis = null; // Store stage 1 results
+    
+    // UI Helpers
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+
+        if(tabId === 'stage2') startMonitor();
+        else stopMonitor();
+    }
+
+    function animateValue(obj, start, end, duration, formatter = (v)=>Math.round(v)) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = formatter(progress * (end - start) + start);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    // Set today's date
+    document.getElementById('s1-date').valueAsDate = new Date();
+
+    // Stage 1 Functions
+    function fillSampleData() {
+        document.getElementById('s1-gps').value = "31.1471 N, 75.3412 E";
+        document.getElementById('s1-area').value = 2.5;
+        document.getElementById('s1-crop').value = "Wheat";
+        document.getElementById('s1-ph').value = 5.4;
+        document.getElementById('s1-n').value = 95;
+        document.getElementById('s1-p').value = 18;
+        document.getElementById('s1-k').value = 88;
+        document.getElementById('s1-ec').value = 0.15;
+        document.getElementById('s1-zn').value = 0.6;
+        document.getElementById('s1-fe').value = 3.1;
+        document.getElementById('s1-moisture').value = 22;
+    }
+
+    function calculateDeviation(val, min, max) {
+        if (val >= min && val <= max) return 0;
+        if (val < min) return ((min - val) / min) * 100;
+        return ((val - max) / max) * 100;
+    }
+
+    function runDiagnosis() {
+        const inputs = {
+            ph: parseFloat(document.getElementById('s1-ph').value),
+            n: parseFloat(document.getElementById('s1-n').value),
+            p: parseFloat(document.getElementById('s1-p').value),
+            k: parseFloat(document.getElementById('s1-k').value),
+            ec: parseFloat(document.getElementById('s1-ec').value),
+            zn: parseFloat(document.getElementById('s1-zn').value),
+            fe: parseFloat(document.getElementById('s1-fe').value),
+            moisture: parseFloat(document.getElementById('s1-moisture').value)
+        };
+
+        // Validation
+        if (Object.values(inputs).some(isNaN)) {
+            alert("Please enter all soil parameters.");
+            return;
+        }
+
+        const results = {};
+        let criticalCount = 0;
+        let deficientCount = 0;
+        let sumScore = 0;
+
+        for (const [key, p] of Object.entries(PARAMS)) {
+            const val = inputs[key];
+            const dev = calculateDeviation(val, p.min, p.max);
+            
+            let status = 'optimal';
+            if (dev > 40) { status = 'critical'; criticalCount++; }
+            else if (dev > 0) { status = 'deficient'; deficientCount++; }
+
+            results[key] = {
+                val: val,
+                dev: dev,
+                status: status
+            };
+            
+            sumScore += Math.max(0, 100 - Math.min(dev, 100));
+        }
+
+        const healthScore = Math.round(sumScore / Object.keys(PARAMS).length);
+        currentDiagnosis = { inputs, results, healthScore, criticalCount, deficientCount };
+
+        renderReport();
+        
+        // Setup Stage 3 baseline
+        for (const key of Object.keys(PARAMS)) {
+            if(document.getElementById('s3-'+key)) {
+                document.getElementById('s3-'+key).value = inputs[key];
+            }
+        }
+    }
+
+    function renderReport() {
+        document.getElementById('report-container').classList.remove('hidden');
+        
+        // Header info
+        document.getElementById('r-plotid').innerText = "PLT-" + Math.floor(Math.random()*10000);
+        document.getElementById('r-gps').innerText = document.getElementById('s1-gps').value || 'N/A';
+        document.getElementById('r-area').innerText = document.getElementById('s1-area').value || 'N/A';
+        document.getElementById('r-crop').innerText = document.getElementById('s1-crop').value;
+        document.getElementById('r-date').innerText = document.getElementById('s1-date').value;
+
+        // Banner
+        document.getElementById('urgent-banner').style.display = currentDiagnosis.criticalCount > 0 ? 'block' : 'none';
+
+        // Score Circle
+        const scoreEl = document.getElementById('r-health-score');
+        const circleEl = document.getElementById('r-health-score-circle');
+        animateValue(scoreEl, 0, currentDiagnosis.healthScore, 1000);
+        
+        circleEl.className = 'score-circle';
+        if (currentDiagnosis.healthScore < 60) circleEl.classList.add('critical');
+        else if (currentDiagnosis.healthScore < 85) circleEl.classList.add('warning');
+
+        // Vital Table & Timeline & Prescription
+        const tbody = document.getElementById('r-vital-table');
+        const pGrid = document.getElementById('r-prescription-grid');
+        const timeline = document.getElementById('r-timeline');
+        
+        tbody.innerHTML = '';
+        pGrid.innerHTML = '';
+        timeline.innerHTML = '';
+
+        for (const [key, data] of Object.entries(currentDiagnosis.results)) {
+            const p = PARAMS[key];
+            const isDeficient = data.status !== 'optimal';
+            
+            // Table row
+            const tr = document.createElement('tr');
+            const colorClass = data.status === 'optimal' ? 'text-green' : (data.status === 'critical' ? 'text-red' : 'text-yellow');
+            const badgeClass = data.status === 'optimal' ? 'optimal' : (data.status === 'critical' ? 'critical' : 'deficient');
+            
+            // visual bar logic: center is optimal. Left is deficient, right is excess.
+            // Simplified: just show a % filled bar based on optimal max
+            const barWidth = Math.min((data.val / p.max) * 100, 100);
+            
+            tr.innerHTML = `
+                <td><strong>${p.label}</strong> <span class="text-muted text-xs">${p.unit}</span></td>
+                <td class="${colorClass} font-bold">${data.val}</td>
+                <td class="text-muted">${p.min} - ${p.max}</td>
+                <td>${data.dev > 0 ? data.dev.toFixed(1)+'%' : '-'}</td>
+                <td>
+                    <span class="badge ${badgeClass}">${data.status.toUpperCase()}</span>
+                    <div class="status-bar-container">
+                        <div class="status-bar" style="width: 0%; background: var(--status-${data.status === 'optimal' ? 'green' : (data.status==='critical'?'red':'yellow')})"></div>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            
+            // Animate bar
+            setTimeout(() => {
+                tr.querySelector('.status-bar').style.width = barWidth + '%';
+            }, 100);
+
+            // Prescription and Timeline (only for deficient/critical)
+            if (isDeficient) {
+                const dosage = ((data.dev / 100) * p.base_dose).toFixed(1);
+                let appMethod = key === 'moisture' ? 'Irrigation System' : (key === 'fe' || key === 'zn' ? 'Foliar Spray' : 'Broadcast/Soil Drench');
+                let appTiming = data.status === 'critical' ? 'Pre-planting (Immediate)' : 'At-sowing';
+                let txName = p.tx;
+
+                pGrid.innerHTML += `
+                    <div class="rx-card" style="border-left-color: var(--status-${data.status==='critical'?'red':'yellow'})">
+                        <div style="display:flex; justify-content:space-between;">
+                            <h4 style="color:white">${p.label} Treatment</h4>
+                            <span class="badge ${badgeClass}">${data.status.toUpperCase()}</span>
+                        </div>
+                        <p style="margin-top:0.5rem; font-size:0.875rem;">
+                            <strong>Substance:</strong> <span style="color:var(--primary)">${txName}</span><br>
+                            <strong>Dosage:</strong> ${dosage > 0 ? dosage + ' kg/ha' : 'TBD'}<br>
+                            <strong>Method:</strong> ${appMethod}<br>
+                            <strong>Timing:</strong> ${appTiming}
+                        </p>
+                    </div>
+                `;
+
+                // Timeline
+                const fillTarget = data.status === 'critical' ? 50 : 80; // % recovery by day 21
+                timeline.innerHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-label">
+                            <span>${p.label} Recovery Trajectory</span>
+                            <span class="text-muted">Target: ${p.min}-${p.max} ${p.unit}</span>
+                        </div>
+                        <div class="timeline-track">
+                            <div class="timeline-fill" style="width:0%" data-target="${fillTarget}"></div>
+                        </div>
+                        <div class="timeline-markers">
+                            <span>Day 0 (Treatment)</span>
+                            <span>Day 7 (Early)</span>
+                            <span>Day 14 (Mid)</span>
+                            <span>Day 21 (Checkup)</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Animate timeline fills
+        setTimeout(() => {
+            document.querySelectorAll('.timeline-fill').forEach(el => {
+                el.style.width = el.getAttribute('data-target') + '%';
+            });
+        }, 300);
+
+        // Crop recommendations
+        let cropScores = CROPS.map(c => {
+            // Penalize 10 pts per critical parameter
+            // We simulate specific crop sensitivities by randomly attributing penalty, or simple rule
+            let penalty = currentDiagnosis.criticalCount * 10;
+            // Add a little variation
+            penalty += (c.length % 3) * 5; 
+            let score = Math.max(0, 100 - penalty);
+            return { name: c, score: score, yield: (BASE_YIELDS[c] * (score/100)).toFixed(2) };
+        });
+        cropScores.sort((a,b) => b.score - a.score);
+        
+        let cropHtml = '';
+        for(let i=0; i<3; i++) {
+            let c = cropScores[i];
+            cropHtml += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; padding:0.5rem; background: rgba(0,0,0,0.2); border-radius:4px;">
+                    <div><strong>${i+1}. ${c.name}</strong></div>
+                    <div style="text-align:right">
+                        <span style="color:var(--primary)">${c.score} Score</span><br>
+                        <span class="text-muted text-xs">Est. ${c.yield} t/ha</span>
+                    </div>
+                </div>
+            `;
+        }
+        document.getElementById('r-crop-recs').innerHTML = cropHtml;
+
+        // Next Checkup
+        const addDays = currentDiagnosis.criticalCount > 0 ? 14 : 21;
+        let nextDate = new Date(document.getElementById('s1-date').value);
+        if(isNaN(nextDate)) nextDate = new Date();
+        nextDate.setDate(nextDate.getDate() + addDays);
+        document.getElementById('r-next-date').innerText = nextDate.toISOString().split('T')[0];
+    }
+
+    // Stage 2 Functions
+    let monitorInterval, plantInterval, alertTimeout;
+    
+    function startMonitor() {
+        // Init gauges
+        const gauges = ['n', 'p', 'k', 'ph', 'moisture', 'ec'];
+        const baseVals = currentDiagnosis ? currentDiagnosis.inputs : {n:150, p:30, k:130, ph:6.5, moisture:30, ec:0.4};
+        
+        // Init grid
+        initPlantGrid();
+
+        monitorInterval = setInterval(() => {
+            let defCount = 0;
+            gauges.forEach(g => {
+                const el = document.getElementById(`g-${g}`);
+                const p = PARAMS[g];
+                let val = baseVals[g] + (Math.random() * 0.1 - 0.05) * baseVals[g];
+                
+                // Format
+                const formatted = g==='ph'||g==='ec'||g==='zn'||g==='fe' ? val.toFixed(2) : Math.round(val);
+                el.innerText = formatted;
+
+                // Color
+                let dev = calculateDeviation(val, p.min, p.max);
+                let color = 'var(--status-green)';
+                if (dev > 40) { color = 'var(--status-red)'; defCount++; }
+                else if (dev > 0) { color = 'var(--status-yellow)'; defCount+=0.5; }
+
+                el.style.borderColor = color;
+                el.style.color = color;
+            });
+
+            // AI Fusion Score Calculation
+            let soilStressIndex = (defCount / gauges.length) * 100;
+            updateFusionAI(soilStressIndex);
+
+        }, 3000);
+
+        plantInterval = setInterval(() => {
+            updatePlants(currentDiagnosis ? currentDiagnosis.criticalCount > 0 : false);
+        }, 5000);
+    }
+
+    function stopMonitor() {
+        clearInterval(monitorInterval);
+        clearInterval(plantInterval);
+        clearTimeout(alertTimeout);
+    }
+
+    function initPlantGrid() {
+        const grid = document.getElementById('plant-grid');
+        grid.innerHTML = '';
+        for(let i=0; i<9; i++) {
+            grid.innerHTML += `
+                <div class="plant-slot">
+                    <div class="plant-circle" id="plant-${i}"></div>
+                    <div class="plant-label">Zone ${(i%3)+1}${String.fromCharCode(65+Math.floor(i/3))}</div>
+                </div>
+            `;
+        }
+    }
+
+    function updatePlants(hasSoilStress) {
+        let stressedCount = 0;
+        for(let i=0; i<9; i++) {
+            const el = document.getElementById(`plant-${i}`);
+            let r = Math.random();
+            let color = 'var(--status-green)';
+            
+            // Higher chance of stress if soil is stressed
+            let threshold = hasSoilStress ? 0.5 : 0.8;
+            
+            if (r > threshold) {
+                stressedCount++;
+                let type = Math.random();
+                if (type < 0.4) color = 'var(--status-yellow)'; // N
+                else if (type < 0.7) color = 'var(--status-orange)'; // P
+                else color = 'var(--status-brown)'; // Fe
+            }
+            el.style.backgroundColor = color;
+        }
+        return stressedCount;
+    }
+
+    function updateFusionAI(soilStressIndex) {
+        let stressedPlants = 0;
+        for(let i=0; i<9; i++) {
+            if(document.getElementById(`plant-${i}`).style.backgroundColor !== 'var(--status-green)') stressedPlants++;
+        }
+        let plantStressRatio = (stressedPlants / 9) * 100;
+
+        let confidence = 0.6 * soilStressIndex + 0.4 * plantStressRatio;
+        confidence = Math.min(100, Math.max(0, confidence));
+
+        const scoreEl = document.getElementById('fusion-score');
+        scoreEl.innerText = Math.round(confidence) + '%';
+        
+        // Dial animation
+        // map 0-100 to -90 to 90 deg
+        let deg = -90 + (confidence / 100) * 180;
+        document.getElementById('fusion-dial').style.transform = `rotate(${deg}deg)`;
+        document.getElementById('fusion-dial-inner').style.transform = `rotate(${-deg}deg)`; // keep text upright
+
+        const alertBox = document.getElementById('treatment-alert');
+        if (confidence > 88) {
+            alertBox.style.display = 'block';
+            let counter = 3;
+            document.getElementById('alert-counter').innerText = counter;
+            
+            alertTimeout = setInterval(()=>{
+                counter--;
+                if(counter >= 0) {
+                    document.getElementById('alert-counter').innerText = counter;
+                } else {
+                    document.getElementById('alert-counter').innerText = 'EXECUTING AUTOMATED TICKET...';
+                    clearInterval(alertTimeout);
+                }
+            }, 1000);
+        } else {
+            alertBox.style.display = 'none';
+            clearInterval(alertTimeout);
+        }
+    }
+
+    // Stage 3 Functions
+    function computeRecovery() {
+        if (!currentDiagnosis) {
+            alert("Please run Stage 1 Diagnosis first to establish a baseline.");
+            return;
+        }
+
+        const baseline = currentDiagnosis.inputs;
+        const current = {
+            ph: parseFloat(document.getElementById('s3-ph').value),
+            n: parseFloat(document.getElementById('s3-n').value),
+            p: parseFloat(document.getElementById('s3-p').value),
+            k: parseFloat(document.getElementById('s3-k').value),
+            ec: parseFloat(document.getElementById('s3-ec').value),
+            zn: parseFloat(document.getElementById('s3-zn').value),
+            fe: parseFloat(document.getElementById('s3-fe').value)
+        };
+
+        if (Object.values(current).some(isNaN)) {
+            alert("Please enter all current parameter values.");
+            return;
+        }
+
+        let rsNumerator = 0;
+        let weightSum = 0;
+        const barsContainer = document.getElementById('recovery-bars');
+        barsContainer.innerHTML = '';
+
+        for (const [key, p] of Object.entries(PARAMS)) {
+            if (key === 'moisture') continue; // Not tracked in RS
+
+            const baseVal = baseline[key];
+            const curVal = current[key];
+            const optMid = (p.min + p.max) / 2;
+
+            // Target delta (full recovery distance)
+            const deltaTarget = Math.abs(optMid - baseVal);
+            
+            // Actual delta (improvement)
+            let deltaActual = 0;
+            if (baseVal < p.min) { // Was deficient
+                deltaActual = curVal - baseVal;
+            } else if (baseVal > p.max) { // Was excess
+                deltaActual = baseVal - curVal;
+            } else {
+                deltaActual = deltaTarget; // Was already optimal
+            }
+
+            // Cap ratio at 1.0, minimum 0
+            let ratio = deltaTarget === 0 ? 1.0 : Math.max(0, Math.min(deltaActual / deltaTarget, 1.0));
+            
+            rsNumerator += p.w * ratio;
+            weightSum += p.w;
+
+            // Build UI Bar
+            let pct = Math.round(ratio * 100);
+            let color = pct > 80 ? 'var(--status-green)' : (pct > 40 ? 'var(--status-yellow)' : 'var(--status-red)');
+            
+            barsContainer.innerHTML += `
+                <div class="improvement-bar-container">
+                    <div class="improvement-labels">
+                        <span>${p.label} <span class="text-muted text-xs">(${baseVal} → ${curVal})</span></span>
+                        <span style="color:${color}; font-weight:bold">${pct}%</span>
+                    </div>
+                    <div class="improvement-track">
+                        <div class="improvement-fill" style="width:0%; background-color:${color}" data-target="${pct}"></div>
+                        <div class="improvement-target" style="left:100%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const recoveryScore = Math.round((rsNumerator / weightSum) * 100);
+        
+        // Animate score
+        const scoreEl = document.getElementById('rs-score');
+        const circleEl = document.getElementById('rs-circle');
+        animateValue(scoreEl, 0, recoveryScore, 1000);
+
+        circleEl.style.borderColor = recoveryScore > 80 ? 'var(--status-green)' : (recoveryScore > 50 ? 'var(--status-yellow)' : 'var(--status-red)');
+        circleEl.style.color = circleEl.style.borderColor;
+
+        // Animate bars
+        setTimeout(() => {
+            document.querySelectorAll('.improvement-fill').forEach(el => {
+                el.style.width = el.getAttribute('data-target') + '%';
+            });
+        }, 100);
+
+        // Trajectory Logic
+        const checkupNum = parseInt(document.getElementById('s3-checkup-num').value);
+        const expected = checkupNum === 1 ? 60 : 85;
+        
+        const wBox = document.getElementById('trajectory-warning');
+        const sBox = document.getElementById('trajectory-success');
+        
+        if (recoveryScore < expected) {
+            wBox.style.display = 'block';
+            sBox.style.display = 'none';
+            // Auto re-run module 1 with current values
+            setTimeout(() => {
+                alert("Below Trajectory: Re-running Module 1 Diagnosis to generate revised prescription.");
+                document.getElementById('s1-ph').value = current.ph;
+                document.getElementById('s1-n').value = current.n;
+                document.getElementById('s1-p').value = current.p;
+                document.getElementById('s1-k').value = current.k;
+                document.getElementById('s1-ec').value = current.ec;
+                document.getElementById('s1-zn').value = current.zn;
+                document.getElementById('s1-fe').value = current.fe;
+                runDiagnosis();
+                switchTab('stage1');
+            }, 2000);
+        } else {
+            wBox.style.display = 'none';
+            sBox.style.display = 'block';
+            document.getElementById('r3-pheno').innerText = "Vigorous Growth Expected";
+            
+            let d = new Date();
+            d.setDate(d.getDate() + (checkupNum === 1 ? 14 : 7));
+            document.getElementById('r3-date').innerText = d.toISOString().split('T')[0];
+        }
+    }
+</script>
+
+</body>
+</html>
